@@ -96,6 +96,12 @@ void syscall_dispatch(trap_frame_t *tf) {
             const char *buf = (const char *)tf->x[1];
             size_t count = (size_t)tf->x[2];
 
+            if (count > 4096 ||
+                (count > 0 && !user_range_valid((uint64_t)buf, count))) {
+                tf->x[0] = (uint64_t)-1;
+                break;
+            }
+
             if (fd == 1 || fd == 2) {
                 for (size_t i = 0; i < count; i++) uart_putc(buf[i]);
                 tf->x[0] = count;
